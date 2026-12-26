@@ -16,14 +16,15 @@ for (const side of [-1, 1]) {
   arms.push(arm);
   leg.position.set(side * 0.135, 0.52, 0);
   arm.position.set(side * 0.29, 1, 0);
-  shape(leg, box, ink, 0, -0.2, 0, 0.17, 0.42, 0.17);
+  shape(leg, pillar(.88), ink, 0, -0.2, 0, 0.103, 0.42, 0.103);
   shape(leg, rock, 0x613956, 0, -0.4, -0.04, 0.135, 0.14, 0.19);
   shape(arm, pillar(0.86), 0x288791, 0, -0.17, 0, 0.115, 0.39, 0.115);
   shape(arm, rock, honey, 0, -0.39, 0, 0.1);
 }
 shape(hero, pillar(0.66), 0x199b98, 0, 0.78, 0, 0.36, 0.62, 0.3);
-shape(hero, rock, 0x355eb6, 0, 1.37, 0, 0.445, 0.45, 0.43);
-shape(hero, rock, ink, 0, 1.36, -0.22, 0.35, 0.32, 0.27);
+const softHood=new T.IcosahedronGeometry(1,2);
+shape(hero, softHood, 0x355eb6, 0, 1.37, 0, 0.445, 0.45, 0.43);
+shape(hero, softHood, ink, 0, 1.36, -0.22, 0.35, 0.32, 0.27);
 shape(hero, pillar(1), 0xff8456, 0, 1.08, 0, 0.365, 0.14, 0.36);
 shape(hero, box, 0xff8456, -0.12, 0.85, 0.32, 0.17, 0.55, 0.07).rotation.x =
   -0.32;
@@ -99,6 +100,7 @@ function talk() {
       claimBlessing(1);
     }
     state.quest++;
+    if(q%2===0) celebrate(q===0?"Quest accepted · Light three lanterns":"Quest accepted · Bring Tala 15 water");
     modal.close();
     refresh();
     tone(810);
@@ -126,13 +128,15 @@ function interact() {
     );
   say("Move closer to the marker");
 }
-let stride = 0;
+let stride = 0, facing=0, gait=0;
 function walkCamera(dt, step) {
   const moving = step.lengthSq() > 0;
-  if (moving) stride += dt * 10;
+  gait += (Number(moving)-gait)*(1-Math.exp(-12*dt));
+  stride += dt * 10 * gait;
   legs.forEach((leg, i) => {
-    leg.rotation.x = moving ? Math.sin(stride + i * Math.PI) * 0.59 : 0;
+    leg.rotation.x = Math.sin(stride + i * Math.PI) * 0.59 * gait;
     arms[i].rotation.x = -leg.rotation.x * 0.72;
+    leg.position.y=.52+.06*gait*Math.max(0,Math.cos(stride+i*Math.PI));
   });
   if (!walking) return;
   const back = new T.Vector3(Math.sin(yaw), 0, Math.cos(yaw));

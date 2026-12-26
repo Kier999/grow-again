@@ -599,7 +599,7 @@
       #status { overflow-y:auto; scrollbar-width:thin; }
       @media (max-height:650px) { #status button { padding:4px 7px; } #status p { margin:5px 0; } .balance-card {margin:4px 0;} }
     </style>
-  </head>
+  <link rel="stylesheet" href="fantasy.css"><link rel="icon" href="favicon.svg"></head>
   <body>
     <canvas id="view"></canvas>
     <div id="film" hidden>
@@ -638,7 +638,7 @@
           Skip
         </button>
       </div>
-      <div id="notice"></div>
+      <div id="reward" role="status" hidden></div><div id="notice"></div>
       <footer>
         <button onclick="gather('water')">1　Draw water</button
         ><button class="gold" onclick="grow()">Space　Feed roots</button
@@ -658,6 +658,7 @@
     <script src="wild.js"></script>
     <script src="pets.js"></script>
     <script src="polish.js"></script>
+    <script src="bloom.js"></script>
     <script src="controls.js"></script>
   </body>
 </html>

@@ -41,7 +41,7 @@ const blessings = [
 function claimBlessing(i) {
   if (state.book.blessings[i]) return;
   state.book.blessings[i] = true;
-  say("Permanent blessing · " + blessings[i]);
+  celebrate("Permanent blessing · " + blessings[i]);
 }
 migrate();
 const music = new Audio("grove.mp3");
@@ -106,7 +106,7 @@ function record() {
   ].forEach((won, i) => {
     if (won && !m.badges.includes(i)) {
       m.badges.push(i);
-      say("Achievement · " + milestones[i]);
+      celebrate("Achievement · " + milestones[i]);
     }
   });
 }
@@ -119,7 +119,7 @@ function stats() {
 }
 function credits() {
   popup(
-    '<small>GROW AGAIN · V9</small><h2>Kier Villacura</h2><p>ITE 18 · Individual project<br>Game direction and playtesting</p><p>Code, design and documentation assistance · ChatGPT<br>Music · OpenAI Sound<br>3D rendering · Three.js r160 (MIT)</p><button onclick="menu()">Back</button>',
+    '<small>GROW AGAIN · V10</small><h2>Kier Villacura</h2><p>ITE 18 · Individual project<br>Game direction and playtesting</p><p>Code, design and documentation assistance · ChatGPT<br>Music · OpenAI Sound<br>3D rendering · Three.js r160 (MIT)</p><button onclick="menu()">Back</button>',
   );
 }
 function finale(replay = false) {

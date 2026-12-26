@@ -64,6 +64,7 @@ function visit(i) {
         claimBlessing(i + 2);
       }
       state.jobs[i]++;
+      celebrate(job?blessings[i+2]:"Quest accepted · "+name);
       state.tracked = job ? 0 : i + 1;
       modal.close();
       refresh();

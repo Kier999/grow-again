@@ -76,6 +76,7 @@ function resetGame(next = fresh(state.round, state.perks), erase = false) {
   eventTime = 0;
   elapsed = 0;
   say("");
+  $("reward").hidden=true; facing=hero.rotation.y=0; gait=0;
   third = false;
   walking = false;
   angle = yaw = pitch = 0;
@@ -210,7 +211,9 @@ function refresh() {
   soundtrack();
   if (state.life >= target() || state.round > 1) state.book.styles = true;
   hud.classList.toggle("middle", !!state.book.mid);
-  hud.classList.toggle("fold", !!state.book.fold);
+  const compact=innerWidth<=760;
+  const folded=compact ? (state.book.mobileFold ?? true) : !!state.book.fold;
+  hud.classList.toggle("fold", folded);
   record();
   lesson();
   let s = state,
@@ -249,7 +252,7 @@ function refresh() {
               : "Release seeds when ready.";
   const drain = lossRate();
   $("status").innerHTML =
-    `<button id="fold" onclick="state.book.fold=!state.book.fold;refresh()">${state.book.fold ? "▸ Show quests" : "▾ Hide quests"}</button><div id="details"><div class="balance-card"><b class="balance-${balanceFactor()}">${balanced() ? "Balanced ×4" : balanceFactor() === 2 ? "Near balance ×2" : "Low " + (s.water < s.sun ? "water" : "sun") + " ×1"}</b><br><small>Gap ${gap()} · Aim ≤ ${tolerance()}</small><br><strong>${s.life >= limit() ? "Growth paused" : Math.min(s.water,s.sun) < 3 ? "Need 3 of each" : "+" + Math.min(limit()-s.life,growthYield()) + " growth / feed"}</strong>${s.levels[2] ? '<br><small>Garden · ' + (s.paused ? "paused" : Math.min(limit()-s.life,growthYield(true)) + " potential growth / cycle") + '</small>' : ""}<br><button ${gap() < 3 ? "disabled" : ""} onclick="equalize()" title="Exchange 2 excess supply for 1 of the other">F · Equalize</button><small class="balance-tip">2 excess → 1 missing</small></div>
+    `<button id="fold" onclick="state.book.${compact?"mobileFold":"fold"}=${!folded};refresh()">${folded ? "▸ Show quests" : "▾ Hide quests"}</button><div id="details"><div class="balance-card"><b class="balance-${balanceFactor()}">${balanced() ? "Balanced ×4" : balanceFactor() === 2 ? "Near balance ×2" : "Low " + (s.water < s.sun ? "water" : "sun") + " ×1"}</b><br><small>Gap ${gap()} · Aim ≤ ${tolerance()}</small><br><strong>${s.life >= limit() ? "Growth paused" : Math.min(s.water,s.sun) < 3 ? "Need 3 of each" : "+" + Math.min(limit()-s.life,growthYield()) + " growth / feed"}</strong>${s.levels[2] && s.life<limit() ? '<br><small>Garden · ' + (s.paused ? "paused" : Math.min(limit()-s.life,growthYield(true)) + " potential growth / cycle") + '</small>' : ""}<br><button ${gap() < 3 ? "disabled" : ""} onclick="equalize()" title="Exchange 2 excess supply for 1 of the other">F · Equalize</button><small class="balance-tip">2 excess → 1 missing</small></div>
  <p>${goal}</p><hr style="opacity:.2">
  ${skies[weather()]} · ${(6 - (s.ticks % 6)) * 3}s<br>${["No drain", "−" + drain + " sun per cycle", "−" + drain + " water per cycle"][weather()]}
  <p><button onclick="buildings()">B · Buildings</button></p> <p><button onclick="focusNext()">3 · ${["Even", "Water", "Sun"][s.focus]} priority</button></p>
@@ -377,7 +380,7 @@ function move(dt) {
     !plots.some(([a, b], i) => Math.hypot(x - a, z - b) < 1.25)
   ) {
     player.copy(next);
-    if (step.lengthSq()) hero.rotation.y = Math.atan2(-step.x, -step.z);
+    if (step.lengthSq()) facing = Math.atan2(-step.x, -step.z);
   } else step.set(0, 0, 0);
   if (step.lengthSq()) { lesson("walk"); masteryWalk(); }
   if (third || !walking) walkCamera(dt, step);
@@ -454,8 +457,9 @@ function frame(ms) {
     m.position.y = (m.position.y + dt * (0.22 + (i % 4) * 0.08)) % 6;
   });
   sky(modal.open ? 0 : dt);
+  animateBloom(clockTime);
   friends(dt);
-  animateGuardian(ms / 1000);
+  animateGuardian(clockTime,modal.open || film ? 0 : dt);
   drawPreview(ms / 1000);
   if (!film) wild(modal.open ? 0 : dt);
   roam(modal.open || film ? 0 : dt);
@@ -470,3 +474,5 @@ function frame(ms) {
 preferences();
 menu();
 requestAnimationFrame(frame);
+
+matchMedia("(max-width:760px)").addEventListener("change",()=>{if(started)refresh()});

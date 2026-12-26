@@ -34,7 +34,8 @@ function claimMastery(i) {
   if (!row || masteryClaimed(i) || row[3]<row[4]) return;
   state.book.mastery.claimed[i]=true;
   refresh();
-  masteryJournal();
+  modal.close();
+  celebrate(row[0]+" · "+row[5]);
   tone(810);
 }
 function masteryJournal() {

@@ -1,13 +1,19 @@
 # Grow Again
 
 **ITE 18 · Individual 3D game project · Kier Villacura**  
-Grove edition · v9.0
+Grove edition · v10.0
 
 [Play Grow Again](https://kier999.github.io/grow-again/) · [Player guide](README.txt)
 
 Restore a floating island by growing its central tree. The trick is knowing when to break the balance between sunlight and water. Balanced supplies help the tree grow, but two crystal trials require deliberately favoring one resource.
 
-## Version 9
+## Version 10
+
+The tree grows new blossom clusters, hanging lights and drifting petals. The guardian eases into turns, blinks and swings a scarf with each step. The fantasy HUD shows resource gains, quest rewards and upgrade effects. On narrow screens, tap Show quests to expand the sidebar. A keyboard and mouse are still recommended.
+
+Runs 1–4 retain their previous costs. Starting on Run 5, crystal offerings cost one extra unit per run up to four extra, with the same overall cap of 45. The v9 backup format remains compatible.
+
+## Progression and pets
 
 - Open **J → Mastery** to claim three permanent rewards. Visit all three spirits, hold balanced reserves through eight bad-weather cycles, and use each matching event.
 - Press **M** to inspect pickup, production and growth calculations. The game pauses while the panel is open.
@@ -66,7 +72,7 @@ Blessings multiply with pets and events; the game rounds total gain to a whole n
 
 ## Development record
 
-These milestones summarize earlier builds. This package contains version 9.0.
+These milestones summarize earlier builds. This package contains version 10.0.
 
 | Build | Change |
 | --- | --- |
@@ -80,6 +86,7 @@ These milestones summarize earlier builds. This package contains version 9.0.
 | 7.0 | Animated title, guardian selection, 3D pet previews, architectural details, five island tracks and a Rebirth sequence |
 | 8.0 | Permanent quest blessings, three balance tiers, yield preview and lossy equalization |
 | 9.0 | Mastery challenges, two cats, bonus panel, randomized wildlife, save transfers and campaign epilogue |
+| 10.0 | Fantasy HUD, blossoming tree, guardian animation, visual feedback and later trial adjustments |
 
 ## How the game works
  
@@ -88,6 +95,8 @@ Press **J** to track quests and upgrade Pip. Menu includes Settings, Records and
 
 | File | Responsibility |
 | --- | --- |
+| bloom.js | Instanced blossoms, petal motion and reward effects |
+| fantasy.css | HUD, menus and narrow-screen layout |
 | mastery.js | Mastery conditions, claims and yield breakdown |
 | backups.js | JSON export and import validation |
 | index.html | Canvas, interface and script loading |

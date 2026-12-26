@@ -99,7 +99,7 @@ const stage = () =>
 const weather = () => Math.floor(state.ticks / 6) % 3;
 const skies = ["Clear", "Rain", "Heat"];
 const supply = () => 4 + state.perks[0];
-const fee = () => Math.min(45, 12 + 3 * (state.round - 1));
+const fee = () => Math.min(45, 12 + 3 * (state.round - 1) + Math.min(4, Math.max(0,state.round-4)));
 const count = () => state.found.filter(Boolean).length;
 const trials = ["Rain", "Dawn", "Mirror"];
 // Each run changes the order. A locked crystal stops production of growth only.
@@ -146,7 +146,7 @@ function gather(key) {
   state[key] += amount;
   if (amount > 0) masteryEvent(key === "water" ? 0 : 1);
   lesson(key);
-  say(amount ? "+" + amount + " " + key : "Storage full");
+  if(amount) floatGain("+"+amount+" "+key,key); else say("Storage full");
   tone(key === "sun" ? 660 : 440);
   refresh();
 }
@@ -172,12 +172,13 @@ function grow(auto = false) {
   state.water -= 3;
   state.sun -= 3;
   state.life += gain;
+  floatGain("+"+gain+" growth","growth");
   if (!auto && gain > 0) masteryEvent(2);
   lesson("feed");
   if (stage() > before) rebuild();
   if (state.life === limit() && current() >= 0)
     say("Growth paused · " + trials[current()] + " crystal awake");
-  else if (!auto) say("+" + gain + " growth");
+
   if (!auto) { tone(520 + state.life); refresh(); }
 }
 function cycle() {
@@ -232,6 +233,7 @@ function build(i) {
   state.levels[i]++;
   rebuild();
   refresh();
+  buildBurst(i);
   tone(840);
 }
 function ending() {

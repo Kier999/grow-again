@@ -63,19 +63,29 @@ function outfit() {
   hood.material = alternate.visible ? purple : materials[0x355eb6];
   cloak.material = hood.material;
 }
-function animateGuardian(time) {
+// Ease turns over the shortest arc and let the scarf trail behind the stride.
+const eyes=hero.children.filter(m=>m.material===materials[mint] && m.position.z<-.45);
+const scarfTail=hero.children.find(m=>m.material===materials[0xff8456] && m.position.z>0);
+for(const side of [-1,1]){
+  shape(hero,rock,0xfb9996,side*.207,1.285,-.427,.058,.024,.027);
+  shape(hero,rock,0xffe8bd,side*.38,1.42,0,.098,.13,.105);
+}
+function animateGuardian(time,dt) {
   outfit();
-  const moving =
-    started &&
-    !modal.open &&
-    ["KeyW", "KeyA", "KeyS", "KeyD"].some((k) => keys.has(k));
-  const beat = Math.sin(moving ? stride * 2 : time * 2);
-  hero.position.y += moving ? 0.035 * (1 - beat) : 0;
-  hero.scale.y = 1 + beat * 0.012;
-  cloak.rotation.x = -0.19 - (moving ? 0.3 : 0.04) + beat * 0.055;
-  alternate.rotation.z = 0.035 * Math.sin(time * 3);
-  if (!moving)
-    for (let i = 0; i < 2; i++) legs[i].rotation.x = arms[i].rotation.x = 0;
+  const diff=facing-hero.rotation.y;
+  hero.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-16*dt));
+  const breath=Math.sin(time*2.4), step=Math.sin(stride);
+  const blink=Math.pow(Math.max(0,Math.cos(time*1.7)),220);
+  for(const eye of eyes)eye.scale.y=.078*(1-.92*blink);
+  hero.position.y=.075*gait*Math.abs(step);
+  hero.scale.y=1+.018*breath*(1-gait)+.012*gait*Math.cos(2*stride);
+  hero.rotation.z=.052*step*gait+.018*Math.sin(time*1.6)*(1-gait);
+  hero.rotation.x=-.1*gait;
+  cloak.rotation.x=-.23-.29*gait+.065*Math.sin(stride*2)*gait+.03*breath;
+  scarfTail.rotation.x=-.35-.65*gait+.12*Math.sin(time*4);
+  scarfTail.rotation.z=.14*Math.sin(time*3)+.23*gait*step;
+  alternate.rotation.z=.045*Math.sin(time*3);
+  arms.forEach((arm,i)=>arm.rotation.z=(i?1:-1)*(.13+.04*breath+.08*gait));
 }
 kittens.forEach(({ cat }, i) => {
   const accent = [0x9f4527, 0xcc8d54, 0x563190,0x237562,0x9189ff][i];

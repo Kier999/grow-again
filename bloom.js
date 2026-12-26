@@ -1,0 +1,177 @@
+// The canopy uses shared meshes so hundreds of blossoms take few draw calls.
+const bloomLayers = [];
+const budTransform = new T.Object3D();
+function stamp(mesh, index, x, y, z, w, h, d, angle = 0, tilt = 0) {
+  budTransform.position.set(x, y, z);
+  budTransform.scale.set(w, h, d);
+  budTransform.rotation.set(tilt, angle, 0, "YXZ");
+  budTransform.updateMatrix();
+  mesh.setMatrixAt(index, budTransform.matrix);
+}
+const pearl = new T.MeshStandardMaterial({
+  color: 0xffefcd,
+  emissive: 0xffbc79,
+  emissiveIntensity: 0.55,
+});
+const silk = new T.MeshStandardMaterial({
+  color: 0xffc7df,
+  emissive: 0xe35992,
+  emissiveIntensity: 0.25,
+});
+for (let layer = 0; layer < 4; layer++) {
+  const group = new T.Group();
+  tree.add(group);
+  bloomLayers.push(group);
+  const tufts = new T.InstancedMesh(rock, foliage[(layer + 2) % 4], 64);
+  const petals = new T.InstancedMesh(gem, silk, 160);
+  const pollen = new T.InstancedMesh(rock, pearl, 32);
+  const threads = new T.InstancedMesh(pillar(1, 4), materials[gold], 8);
+  const drops = new T.InstancedMesh(gem, pearl, 8);
+  group.add(tufts, petals, pollen, threads, drops);
+  group.children.forEach((mesh) => (mesh.raycast = () => {}));
+  for (let j = 0; j < 8; j++) {
+    const leaf = leaves[(layer + 4 * j) % leaves.length],
+      { x, y, z } = leaf.position;
+    const spread = leaf.scale.x;
+    for (let k = 0; k < 8; k++) {
+      const a = k * 2.4 + j;
+      const r = spread * (0.55 + random() * 0.36);
+      const size = 0.32 + random() * 0.42;
+      const X = x + r * Math.cos(a),
+        Z = z + r * Math.sin(a),
+        Y = y + 0.16 + random() * 0.44;
+      stamp(tufts, j * 8 + k, X, Y, Z, size, size * 0.71, size * 0.9, a);
+      if (k >= 4) continue;
+      const n = j * 4 + k,
+        fy = Y + size * 0.69;
+      stamp(pollen, n, X, fy + 0.035, Z, 0.074, 0.067, 0.074);
+      for (let p = 0; p < 5; p++) {
+        const theta = (p * 2 * Math.PI) / 5 + a;
+        stamp(
+          petals,
+          n * 5 + p,
+          X + 0.115 * Math.sin(theta),
+          fy,
+          Z + 0.115 * Math.cos(theta),
+          0.087,
+          0.047,
+          0.145,
+          theta,
+          -0.18,
+        );
+      }
+    }
+    const len = 1.1 + random() * 1.15;
+    const tx = x * 1.24,
+      tz = z * 1.24;
+    stamp(threads, j, tx, y - len / 2, tz, 0.012, len, 0.012);
+    stamp(drops, j, tx, y - len, tz, 0.092, 0.2, 0.092);
+  }
+}
+const drift = new T.InstancedMesh(gem, silk, 54);
+drift.frustumCulled = false;
+drift.raycast = () => {};
+tree.add(drift);
+let lastStage = -1;
+function animateBloom(t) {
+  const level = stage();
+  if (level !== lastStage) {
+    bloomLayers.forEach((layer, i) => (layer.visible = i <= level));
+    lastStage = level;
+  }
+  drift.count = (state.book.low ? 4 : 10) * (level + 1);
+  for (let i = 0; i < drift.count; i++) {
+    const f = (i * 0.618 + t * (0.083 + 0.01 * (i % 4))) % 1;
+    const a = i * 2.4 + f * 0.85,
+      r = 1.5 + (i % 9) * 0.25 + f;
+    const w = 0.095 * Math.sin(Math.PI * f);
+    stamp(
+      drift,
+      i,
+      Math.cos(a) * r,
+      4.8 * (1 - f) + 0.12,
+      Math.sin(a) * r,
+      w,
+      0.28 * w,
+      1.5 * w,
+      a + t,
+      t * 2 + i,
+    );
+  }
+  drift.instanceMatrix.needsUpdate = true;
+  silk.emissiveIntensity = 0.4 + 0.18 * Math.sin(t * 1.6);
+  pearl.emissiveIntensity = 0.85 + 0.35 * Math.sin(t * 2);
+}
+// Short-lived feedback anchored to the relevant building, tree or HUD.
+function floatGain(label, kind) {
+  if (!started || modal.open || film) return;
+  const el = document.createElement("div");
+  el.className = "gain " + kind;
+  el.textContent = label;
+  const target = kind === "growth" ? tree : $("stats");
+  let x, y;
+  if (target === tree) {
+    const p = new T.Vector3(0, 3.6, 0).project(camera);
+    x = p.z > 1 || p.z < -1 ? innerWidth / 2 : ((p.x + 1) * innerWidth) / 2;
+    y = ((1 - p.y) * innerHeight) / 2;
+  } else {
+    const rect =
+      target.children[kind === "water" ? 0 : 1].getBoundingClientRect();
+    x = rect.left + rect.width / 2;
+    y = rect.bottom + 48;
+  }
+  el.style.left = clamp(x, 70, innerWidth - 70) + "px";
+  el.style.top = clamp(y, 100, innerHeight - 56) + "px";
+  hud.append(el);
+  setTimeout(() => el.remove(), 1100);
+}
+function celebrate(message) {
+  const toast = $("reward");
+  toast.textContent = "✦  " + message;
+  toast.hidden = false;
+  toast.getAnimations().forEach((a) => a.cancel());
+  toast.animate(
+    [
+      { opacity: 0, transform: "translate(-50%,12px)" },
+      { opacity: 1, offset: 0.12 },
+      { opacity: 1, offset: 0.86 },
+      { opacity: 0 },
+    ],
+    { duration: 3300 },
+  );
+  clearTimeout(celebrate.timer);
+  celebrate.timer = setTimeout(() => (toast.hidden = true), 3300);
+}
+function buildBurst(i) {
+  const plot = pins[i].getBoundingClientRect();
+  const visible = plot.width > 0;
+  const x = visible ? plot.left + plot.width / 2 : innerWidth / 2,
+    y = visible ? plot.bottom + 24 : innerHeight / 2;
+  for (let k = 0; k < (state.book.low ? 6 : 14); k++) {
+    const spark = document.createElement("span");
+    spark.className = "build-star";
+    spark.textContent = "✦";
+    spark.style.left = x + "px";
+    spark.style.top = y + "px";
+    hud.append(spark);
+    const a = k * 2.4,
+      r = 40 + k * 4;
+    spark.animate(
+      [
+        { opacity: 1 },
+        {
+          transform:
+            "translate(" +
+            Math.cos(a) * r +
+            "px," +
+            (Math.sin(a) * r - 40) +
+            "px) scale(.3)",
+          opacity: 0,
+        },
+      ],
+      { duration: 850 },
+    );
+    setTimeout(() => spark.remove(), 900);
+  }
+  say(names[i] + " · Level " + state.levels[i]);
+}
