@@ -74,6 +74,7 @@ drift.raycast = () => {};
 tree.add(drift);
 let lastStage = -1;
 function animateBloom(t) {
+  frameGrove();
   const level = stage();
   if (level !== lastStage) {
     bloomLayers.forEach((layer, i) => (layer.visible = i <= level));
@@ -174,4 +175,96 @@ function buildBurst(i) {
     setTimeout(() => spark.remove(), 900);
   }
   say(names[i] + " · Level " + state.levels[i]);
+}
+
+// Mature border trees share the guardian tree's branches and seasonal colors.
+// Batch repeated shapes so the decorative grove remains inexpensive to draw.
+const outerGrove = [
+  -155, -131, -105, -66, -43, -21, 16, 52, 75, 111, 137, 159,
+].map((degrees, i) => {
+  const angle = (degrees * Math.PI) / 180;
+  const g = new T.Group();
+  g.position.set(9.63 * Math.cos(angle), -0.04, 9.63 * Math.sin(angle));
+  g.scale.setScalar([0.39, 0.49, 0.42, 0.46, 0.36][i % 5]);
+  g.rotation.y = i * 2.4;
+  const batches = new Map();
+  for (const m of tree.children) {
+    if (!m.isMesh || m.isInstancedMesh || m === halo) continue;
+    const key = m.geometry.uuid + m.material.uuid;
+    if (!batches.has(key)) batches.set(key, []);
+    batches.get(key).push(m);
+  }
+  for (const parts of batches.values()) {
+    const mesh = new T.InstancedMesh(
+      parts[0].geometry,
+      parts[0].material,
+      parts.length,
+    );
+    parts.forEach((part, j) => {
+      part.updateMatrix();
+      mesh.setMatrixAt(j, part.matrix);
+    });
+    g.add(mesh);
+  }
+  const flowers = new T.InstancedMesh(rock, pearl, 60);
+  const bells = new T.InstancedMesh(gem, pearl, 10);
+  const strings = new T.InstancedMesh(pillar(1, 4), materials[gold], 10);
+  for (let j = 0; j < 30; j++) {
+    const { x, y, z } = leaves[j].position;
+    for (let k = 0; k < 2; k++) {
+      const a = j * 2.4 + k * 0.45;
+      stamp(
+        flowers,
+        j * 2 + k,
+        x + 0.74 * Math.cos(a),
+        y + 0.71,
+        z + 0.74 * Math.sin(a),
+        0.112,
+        0.08,
+        0.112,
+      );
+    }
+    if (j % 3 === 0) {
+      const length = 1.25 + 0.55 * Math.sin(j + i);
+      stamp(
+        strings,
+        j / 3,
+        x * 1.24,
+        y - length / 2,
+        z * 1.24,
+        0.018,
+        length,
+        0.018,
+      );
+      stamp(bells, j / 3, x * 1.24, y - length, z * 1.24, 0.12, 0.23, 0.12);
+    }
+  }
+  g.add(flowers, bells, strings);
+  scene.add(g);
+  return g;
+});
+function frameGrove() {
+  for (const g of outerGrove) {
+    const { x, z } = g.position;
+    const dx = camera.position.x - x,
+      dz = camera.position.z - z;
+    const nearViewer = Math.hypot(dx, dz) < 2.15 && camera.position.y < 4;
+    const foreground =
+      !walking && x * camera.position.x + z * camera.position.z > 0;
+    const inFront =
+      third &&
+      (x - player.x) * dx + (z - player.z) * dz > 0 &&
+      Math.abs((x - player.x) * dz - (z - player.z) * dx) <
+        1.9 *
+          Math.hypot(
+            camera.position.x - player.x,
+            camera.position.z - player.z,
+          );
+    g.visible = !(
+      nearViewer ||
+      inFront ||
+      (foreground && camera.position.y < 10) ||
+      (walking && near(x, z) < 1.1)
+    );
+  }
 }
