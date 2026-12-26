@@ -184,8 +184,30 @@ const outerGrove = [
 ].map((degrees, i) => {
   const angle = (degrees * Math.PI) / 180;
   const g = new T.Group();
-  g.position.set(9.63 * Math.cos(angle), -0.04, 9.63 * Math.sin(angle));
-  g.scale.setScalar([0.39, 0.49, 0.42, 0.46, 0.36][i % 5]);
+  // Main island radius 10, bridge gardens extend to 15.8.
+  const radius = 21 + (i % 3) * 1.25;
+  g.position.set(
+    radius * Math.cos(angle),
+    -1.6 + Math.sin(i * 2.4) * 1.2,
+    radius * Math.sin(angle),
+  );
+  shape(g, pillar(4, 9), 0x69517f, 0, -2.55, 0, 0.96, 4.5, 0.96);
+  shape(g, pillar(1.05, 9), 0x479e87, 0, -0.25, 0, 3.86, 0.55, 3.86);
+  for (let j = 0; j < 5; j++) {
+    const a = j * 2.4;
+    shape(
+      g,
+      rock,
+      0x74c49d,
+      Math.sin(a) * 2.8,
+      0.12,
+      Math.cos(a) * 2.8,
+      0.5,
+      0.32,
+      0.52,
+    );
+  }
+  g.scale.setScalar([0.68, 0.79, 0.64, 0.74, 0.62][i % 5]);
   g.rotation.y = i * 2.4;
   const batches = new Map();
   for (const m of tree.children) {
