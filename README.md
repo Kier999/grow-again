@@ -7,9 +7,20 @@ Grove edition · v10.0
 
 Restore a floating island by growing its central tree. The trick is knowing when to break the balance between sunlight and water. Balanced supplies help the tree grow, but two crystal trials require deliberately favoring one resource.
 
+![Night view of Amber Dunes and the ring of floating trees](docs/night.jpg)
+
+## First five minutes
+
+1. Press **1** and **2** to collect supplies. **Space** feeds the tree. A small gap gives faster growth.
+2. Build the well and sail with **B**. At 36 growth add the garden for automatic feeding.
+3. Follow the compass at 90, 180 and 270 growth. Use **E** near the gold crystal. Rain needs extra water, Dawn needs extra sun and Mirror needs a gap of two or less.
+4. Build the arch and reach 360 growth. Keep at least 18 of each supply within five of each other for four cycles, then release seeds.
+
+![Overhead view showing the bridge and mature trees beyond the playable island](docs/day.jpg)
+
 ## Version 10
 
-The tree grows new blossom clusters, hanging lights and drifting petals. The guardian eases into turns, blinks and swings a scarf with each step. The fantasy HUD shows resource gains, quest rewards and upgrade effects. On narrow screens, tap Show quests to expand the sidebar. A keyboard and mouse are still recommended.
+Twelve mature trees stand on separate floating islets around the main island. The central tree grows new blossom clusters, hanging lights and drifting petals. The guardian eases into turns, blinks and swings a scarf with each step. The fantasy HUD shows resource gains, quest rewards and upgrade effects. On narrow screens, tap Show quests to expand the sidebar. A keyboard and mouse are still recommended.
 
 Runs 1–4 retain their previous costs. Starting on Run 5, crystal offerings cost one extra unit per run up to four extra, with the same overall cap of 45. The v9 backup format remains compatible.
 
@@ -112,8 +123,8 @@ Press **J** to track quests and upgrade Pip. Menu includes Settings, Records and
 
 ## Testing and credits
 
-The student playtested two runs before the v3 update. Automated Chromium checks on v4 used a simulated Run 3 save to exercise keyboard construction, upgrades, camera switching, quest completion and persistence. The tests positioned the player at quest targets programmatically. Version 8 automated Chromium checks exercised all three balance tiers, feeding costs, equalization, stacked bonuses, all four quest dialogues and rewards, save reload, migration from v7, Rebirth-style reset, and full reset. Chromium tests for v9 covered mastery claims, pet bonuses, wildlife movement, save transfers and a simulated transition from Run 10 to endless play. Full campaign timing still needs a player test.
+The student playtested two runs before the v3 update. Automated Chromium checks on v4 used a simulated Run 3 save to exercise keyboard construction, upgrades, camera switching, quest completion and persistence. The tests positioned the player at quest targets programmatically. Version 8 automated Chromium checks exercised all three balance tiers, feeding costs, equalization, stacked bonuses, all four quest dialogues and rewards, save reload, migration from v7, Rebirth-style reset, and full reset. Chromium tests for v9 covered mastery claims, pet bonuses, wildlife movement, save transfers and a simulated transition from Run 10 to endless play. Version 10 checks included the narrow-screen sidebar, turning, upgrade effects and the outer grove. Full campaign timing still needs a player test.
 
-ChatGPT assisted with game design, source code, documentation and automated testing. The project uses [Three.js](https://threejs.org/) r160 under its [MIT license](THREE-LICENSE.txt). The models are built from geometric shapes and the sound effects use Web Audio.
+Kier Villacura directed the design, chose features and playtested successive builds. ChatGPT generated code, documentation and automated tests with that feedback. The project uses [Three.js](https://threejs.org/) r160 under its [MIT license](THREE-LICENSE.txt). The models are built from geometric shapes and the sound effects use Web Audio.
 
 The included instrumental loops were generated with OpenAI Sound. Playtime counts active play since v5. The same browser save is used across versions. Avoid opening multiple versions together.
