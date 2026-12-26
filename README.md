@@ -1,9 +1,20 @@
 # Grow Again
 
 **ITE 18 · Individual 3D game project · Kier Villacura**  
-Grove edition · v8.0
+Grove edition · v9.0
+
+[Play Grow Again](https://kier999.github.io/grow-again/) · [Player guide](README.txt)
 
 Restore a floating island by growing its central tree. The trick is knowing when to break the balance between sunlight and water. Balanced supplies help the tree grow, but two crystal trials require deliberately favoring one resource.
+
+## Version 9
+
+- Open **J → Mastery** to claim three permanent rewards. Visit all three spirits, hold balanced reserves through eight bad-weather cycles, and use each matching event.
+- Press **M** to inspect pickup, production and growth calculations. The game pauses while the panel is open.
+- Equip **Fern** on Run 4 for ×1.5 water and sun yields or **Nova** on Run 5 for ×3 growth during events.
+- Watch for a resting rabbit, a perched bird and a hovering butterfly. Other wildlife chooses random routes. Unequipped cats wander and pause.
+- Use **Settings → Export save** to download a JSON backup. Choose **Import save** on another browser or device to replace its progress after confirmation.
+- Finish the tenth Rebirth to see the ending and unlock endless play.
 
 ## Play offline
 
@@ -17,6 +28,7 @@ For an existing Live Server save, reopen the game on the same host and port in t
 
 | Key | Action |
 | --- | --- |
+| J / M | Open quests / view active bonuses |
 | C | Cycle overhead, third-person and first-person cameras |
 | WASD | Walk in all views. The overhead camera stays fixed |
 | Mouse drag or arrows | Rotate the camera |
@@ -54,7 +66,7 @@ Blessings multiply with pets and events; the game rounds total gain to a whole n
 
 ## Development record
 
-These milestones summarize earlier builds. This package contains version 8.0.
+These milestones summarize earlier builds. This package contains version 9.0.
 
 | Build | Change |
 | --- | --- |
@@ -67,6 +79,7 @@ These milestones summarize earlier builds. This package contains version 8.0.
 | 6.0 | Last-facing movement, collapsible HUD, centered progress, roaming cat pets, island styles, interaction rings and timed multipliers |
 | 7.0 | Animated title, guardian selection, 3D pet previews, architectural details, five island tracks and a Rebirth sequence |
 | 8.0 | Permanent quest blessings, three balance tiers, yield preview and lossy equalization |
+| 9.0 | Mastery challenges, two cats, bonus panel, randomized wildlife, save transfers and campaign epilogue |
 
 ## How the game works
  
@@ -75,6 +88,8 @@ Press **J** to track quests and upgrade Pip. Menu includes Settings, Records and
 
 | File | Responsibility |
 | --- | --- |
+| mastery.js | Mastery conditions, claims and yield breakdown |
+| backups.js | JSON export and import validation |
 | index.html | Canvas, interface and script loading |
 | island.js | Geometry, materials, lighting and growth stages |
 | sky.js | Time of day and environment colors |
@@ -88,7 +103,7 @@ Press **J** to track quests and upgrade Pip. Menu includes Settings, Records and
 
 ## Testing and credits
 
-The student playtested two runs before the v3 update. Automated Chromium checks on v4 used a simulated Run 3 save to exercise keyboard construction, upgrades, camera switching, quest completion and persistence. The tests positioned the player at quest targets programmatically. Version 8 automated Chromium checks exercised all three balance tiers, feeding costs, equalization, stacked bonuses, all four quest dialogues and rewards, save reload, migration from v7, Rebirth-style reset, and full reset. Full campaign timing still needs a player test.
+The student playtested two runs before the v3 update. Automated Chromium checks on v4 used a simulated Run 3 save to exercise keyboard construction, upgrades, camera switching, quest completion and persistence. The tests positioned the player at quest targets programmatically. Version 8 automated Chromium checks exercised all three balance tiers, feeding costs, equalization, stacked bonuses, all four quest dialogues and rewards, save reload, migration from v7, Rebirth-style reset, and full reset. Chromium tests for v9 covered mastery claims, pet bonuses, wildlife movement, save transfers and a simulated transition from Run 10 to endless play. Full campaign timing still needs a player test.
 
 ChatGPT assisted with game design, source code, documentation and automated testing. The project uses [Three.js](https://threejs.org/) r160 under its [MIT license](THREE-LICENSE.txt). The models are built from geometric shapes and the sound effects use Web Audio.
 

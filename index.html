@@ -576,6 +576,28 @@
       .balance-card strong { color: #fff; }
       .balance-card small { font-size: 11px; letter-spacing: 0; text-transform: none; color: #dce6ee; }
       .balance-tip { display: block; opacity: .75; }
+      #progress .bonus-button { color:#a6ffe1; margin-left:4px; }
+      .quest-tabs { display:flex; flex-wrap:wrap; gap:5px; margin:12px 0; }
+      .mastery-row, .bonus-row { border:1px solid #b6beeb40; border-radius:12px; padding:12px; margin:8px 0; background:#ffffff06; }
+      .mastery-row meter { margin:7px 0; }
+      .mastery-row .reward, .bonus-row .yield { color:#a6ffe1; font-weight:700; }
+      dialog.bonus-dialog { width:min(690px, 92vw); max-height:90vh; }
+      .bonus-row h3 { margin:0 0 5px; font-size:17px; }
+      .bonus-row p { margin:5px 0; font-size:14px; }
+      .ending-art { text-align:center; padding:22px 10px; background:radial-gradient(ellipse at center,#4c8b8c55,transparent 75%); }
+      .ending-crown { color:#beffed; font-size:54px; text-shadow:0 0 25px #6affda; animation: endingGlow 2.5s ease-in-out infinite alternate; }
+      @keyframes endingGlow { to { transform:translateY(-6px); opacity:.75; } }
+      .ending-stats { display:grid;grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; }
+      .ending-stats div { padding:12px 4px; border:1px solid #ffffff33; border-radius:10px; font-size:13px; }
+      .ending-stats strong { display:block;color:#ffe6a3;font-size:23px; }
+      dialog.epilogue { width:min(570px,92vw); }
+      #progress { min-width:190px; }
+      #progress button { font-size:11px; padding:4px 6px; }
+      .mastery-row p { margin:6px 0; }
+      .bonus-dialog h2 { margin:5px 0; }
+      .bonus-dialog { overflow:auto; }
+      #status { overflow-y:auto; scrollbar-width:thin; }
+      @media (max-height:650px) { #status button { padding:4px 7px; } #status p { margin:5px 0; } .balance-card {margin:4px 0;} }
     </style>
   </head>
   <body>
@@ -631,6 +653,8 @@
     <script src="sky.js"></script>
     <script src="friends.js"></script>
     <script src="journey.js"></script>
+    <script src="mastery.js"></script>
+    <script src="backups.js"></script>
     <script src="wild.js"></script>
     <script src="pets.js"></script>
     <script src="polish.js"></script>

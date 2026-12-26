@@ -78,11 +78,11 @@ function animateGuardian(time) {
     for (let i = 0; i < 2; i++) legs[i].rotation.x = arms[i].rotation.x = 0;
 }
 kittens.forEach(({ cat }, i) => {
-  const accent = [0x9f4527, 0xcc8d54, 0x563190][i];
+  const accent = [0x9f4527, 0xcc8d54, 0x563190,0x237562,0x9189ff][i];
   shape(
     cat,
     pillar(1),
-    [0x24ad99, 0xed5e49, 0x53369c][i],
+    [0x24ad99, 0xed5e49, 0x53369c,0xffba49,0x85efec][i],
     0,
     0.334,
     0.18,
@@ -231,6 +231,9 @@ function release() {
   hud.hidden = true;
   seeds.visible = true;
   $("film").hidden = false;
+  const final = state.round === 10 && !state.book.endless;
+  $("film").querySelector("strong").textContent = final ? "The sky takes root" : "Rebirth";
+  seeds.material.color.setHex(final ? 0xa6ffe4 : 0xffe798);
   tone(620);
 }
 function endFilm() {
@@ -241,13 +244,15 @@ function endFilm() {
   finish();
 }
 function cinema(ms) {
-  const f = Math.min(1, Math.max(0, (ms - film) / 5200)),
+  const final = state.round === 10 && !state.book.endless;
+  const f = Math.min(1, Math.max(0, (ms - film) / (final ? 8500 : 5200))),
     a = f * 3.6,
     r = 9 + f * f * 12;
   camera.position.set(Math.sin(a) * r, 3 + f * 10, Math.cos(a) * r);
   camera.lookAt(0, 2 + f, 0);
-  for (let i = 0; i < 110; i++) {
-    const h = (i * 0.177 + f * 1.6) % 1,
+  seeds.count = state.book.low ? 60 : 110;
+  for (let i = 0; i < seeds.count; i++) {
+    const h = (i * 0.177 + f * (final ? 2.6 : 1.6)) % 1,
       b = i * 2.4 + f * 6,
       d = 1 + h * 5;
     spark.position.set(d * Math.sin(b), h * 12, d * Math.cos(b));

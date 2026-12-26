@@ -107,3 +107,13 @@ Dragging changes rotation without changing the character on the island.
 The Rebirth camera uses elapsed time to calculate position. The 110
 seeds share one geometry and material using an InstancedMesh.
 Music credits: OpenAI Sound generated five original instrumental clips.
+
+VERSION 9
+Trace one pickup from gather() to pickupYield(), multiplier() and
+blessingFactor(). Compare the result with M before and after equipping
+Fern. Explain why a storage cap changes the actual gain. mastery.js
+stores three sets of progress in state.book.mastery. Check which actions
+increment them and which survive resetGame(). In wild.js, compare the
+fixed animals with the routes chosen by wildlifeSpot(). Movement uses
+elapsed seconds and interpolates between endpoints. Explain why a cat
+can keep following the guardian even when other animals rest.

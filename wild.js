@@ -142,38 +142,16 @@ function wild(dt) {
     land.visible = state.round >= i + 2;
     npc.lookAt(camera.position.x, 1, camera.position.z);
   });
-  animals.forEach(({ body, kind, wings }, i) => {
-    const t = clockTime * (kind === 2 ? 0.42 : 0.25) + i * 3.7;
-    const a = kind
-      ? t
-      : i + Math.floor(t) * 0.4 + 0.4 * Math.min(1, (t % 1) * 2);
-    const r = [7.7, 3.4, 11][kind] + 0.37 * Math.cos(t * 3);
-    body.position.set(
-      r * Math.sin(a),
-      kind === 2
-        ? 6 + Math.sin(t)
-        : kind
-          ? 1.4 + 0.6 * Math.sin(3 * t)
-          : 0.16 +
-            0.36 * Math.abs(Math.sin(Math.min(1, (t % 1) * 2) * Math.PI * 3)),
-      r * Math.cos(a),
-    );
-    body.rotation.y = a + Math.PI / 2;
-    wings.forEach(
-      (wing, j) =>
-        (wing.rotation.z =
-          (j ? 1 : -1) * Math.sin(clockTime * (kind === 1 ? 13 : 6)) * 0.8),
-    );
-  });
+  animals.forEach(a=>wildlifeStep(a,dt));
   const wasActive = eventTime > 0;
   eventTime = Math.max(0, eventTime - dt);
   if (wasActive && !eventTime && started) refresh();
   if (eventTime > 0)
     $("event").textContent =
       [
-        "Meteor shower · ×2 growth",
-        "Magic rain · ×2 water",
-        "Grove blessing · ×2 sun",
+        "Meteor shower · ×" + eventFactor(2) + " growth",
+        "Magic rain · ×" + eventFactor(0) + " water",
+        "Grove blessing · ×" + eventFactor(1) + " sun",
       ][eventType] +
       " · " +
       Math.ceil(eventTime) +
@@ -181,7 +159,8 @@ function wild(dt) {
   shower.visible = eventTime > 0;
   $("event").hidden = !shower.visible;
   if (!shower.visible) return;
-  for (let i = 0; i < 100; i++) {
+  shower.count = state.book.low ? 45 : 100;
+  for (let i = 0; i < shower.count; i++) {
     const y = (eventTime * (eventType === 0 ? 9 : 5) + i * 7.23) % 14;
     spark.position.set(
       Math.sin(i * 34) * 9 + (eventType === 0 ? y * 0.8 - 5 : 0),
@@ -194,4 +173,61 @@ function wild(dt) {
     shower.setMatrixAt(i, spark.matrix);
   }
   shower.instanceMatrix.needsUpdate = true;
+}
+// Pick new routes at each stop. Only scenery is random, never quest progress.
+function wildlifeSpot(kind,origin) {
+  for(let attempt=0;attempt<32;attempt++) {
+    const a=Math.random()*Math.PI*2;
+    const r=kind===2 ? 7+Math.random()*6 : 1.9+Math.random()*6.7;
+    let x=r*Math.cos(a),z=r*Math.sin(a);
+    if(kind===1 && plants.length) {
+      const plant=plants[Math.floor(Math.random()*plants.length)];
+      if(plant.visible) ({x,z}=plant.position);
+    }
+    if(kind===2) return {x,z};
+    if(origin && Math.hypot(origin.x-x,origin.z-z)>6) continue;
+    const clear=(u,v)=>Math.hypot(u,v)>1.65 &&
+      plots.every(([px,pz])=>Math.hypot(u-px,v-pz)>1.65);
+    if(!clear(x,z)) continue;
+    if(origin && [0.25,0.5,0.75].some(t=>!clear(origin.x+(x-origin.x)*t,origin.z+(z-origin.z)*t))) continue;
+    return {x,z};
+  }
+  return origin ? {x:origin.x,z:origin.z} : {x:0,z:4};
+}
+function resetWildlife() {
+  animals.forEach((a,i)=>{
+    const spot=wildlifeSpot(a.kind);
+    a.fixed=i<3;
+    if(i===0){spot.x=-2.1;spot.z=1.2}
+    if(i===2){spot.x=3;spot.z=-2.2}
+    a.body.position.set(spot.x,[.18,.7,a.fixed?.17:5][a.kind],spot.z);
+    a.body.rotation.y=Math.random()*6.28;
+    a.phase=Math.random()*6.28;
+    a.rest=Math.random()*3;
+    a.route=null;
+  });
+}
+resetWildlife();
+function wildlifeStep(a,dt) {
+  const {kind,body,wings,fixed,phase}=a,p=body.position;
+  const t=clockTime+phase;
+  if(!fixed && dt>0 && !a.route && (a.rest-=dt)<=0) {
+    const end=wildlifeSpot(kind,p);
+    const dx=end.x-p.x,dz=end.z-p.z;
+    const length=Math.hypot(dx,dz);
+    a.route={x:p.x,z:p.z,dx,dz,duration:Math.max(.7,length/[1.6,1.2,3.6][kind]),elapsed:0,hops:Math.max(1,Math.round(length/.9))};
+    body.rotation.y=Math.atan2(dx,dz);
+  }
+  let lift=0;
+  if(a.route) {
+    const r=a.route;
+    const u=Math.min(1,(r.elapsed+=dt)/r.duration);
+    const f=u*u*(3-2*u);
+    p.x=r.x+r.dx*f;p.z=r.z+r.dz*f;
+    lift=kind===0?.32*Math.abs(Math.sin(f*r.hops*Math.PI)):Math.sin(u*Math.PI);
+    if(u===1){a.route=null;a.rest=kind===2?0:1+Math.random()*4}
+  }
+  p.y=kind===0?.18+lift:kind===1?.66+.1*Math.sin(t*3)+.65*lift:fixed?.17:5+.45*Math.sin(t)+lift;
+  body.scale.y=1+.035*Math.sin(3*t);
+  wings.forEach((wing,j)=>wing.rotation.z=(j?1:-1)*(fixed&&kind===2?.85:Math.sin(t*(kind===1?13:6))*.8));
 }

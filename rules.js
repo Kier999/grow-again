@@ -70,9 +70,10 @@ const balanced = () => gap() <= tolerance();
 const balanceFactor = () => balanced() ? 4 : gap() <= tolerance() + 6 ? 2 : 1;
 function blessingFactor(kind) {
   const b = state.book.blessings;
-  if (kind === 0) return b[1] ? 1.5 : 1;
-  if (kind === 1) return b[2] ? 1.5 : 1;
-  return (b[0] ? 1.25 : 1) * (b[3] && balanced() ? 1.25 : 1);
+  if (kind === 0) return (b[1] ? 1.5 : 1) * (masteryClaimed(0) ? 1.1 : 1);
+  if (kind === 1) return (b[2] ? 1.5 : 1) * (masteryClaimed(0) ? 1.1 : 1);
+  return (b[0] ? 1.25 : 1) * (b[3] && balanced() ? 1.25 : 1) *
+    (masteryClaimed(1) && balanced() ? 1.15 : 1);
 }
 function growthYield(auto = false) {
   return Math.round(
@@ -126,12 +127,24 @@ function ready() {
     Math.min(w, s) >= fee() && Math.abs(w - s) <= 2,
   ][current()];
 }
+// Shared by the simulation and the multiplier inspector.
+function pickupYield(kind) {
+  return Math.round(supply() * multiplier(kind) * blessingFactor(kind));
+}
+function priorityYield(kind) {
+  return state.focus === 0 ? 2 : state.focus === kind + 1 ? 3 : 1;
+}
+function productionYield(kind) {
+  return Math.round(state.levels[kind] * priorityYield(kind) *
+    multiplier(kind) * blessingFactor(kind));
+}
 function gather(key) {
   let amount = Math.min(
     capacity() - state[key],
-    Math.round(supply() * multiplier(key === "water" ? 0 : 1) * blessingFactor(key === "water" ? 0 : 1)),
+    pickupYield(key === "water" ? 0 : 1),
   );
   state[key] += amount;
+  if (amount > 0) masteryEvent(key === "water" ? 0 : 1);
   lesson(key);
   say(amount ? "+" + amount + " " + key : "Storage full");
   tone(key === "sun" ? 660 : 440);
@@ -159,13 +172,13 @@ function grow(auto = false) {
   state.water -= 3;
   state.sun -= 3;
   state.life += gain;
+  if (!auto && gain > 0) masteryEvent(2);
   lesson("feed");
   if (stage() > before) rebuild();
   if (state.life === limit() && current() >= 0)
     say("Growth paused · " + trials[current()] + " crystal awake");
   else if (!auto) say("+" + gain + " growth");
-  if (!auto) tone(520 + state.life);
-  refresh();
+  if (!auto) { tone(520 + state.life); refresh(); }
 }
 function cycle() {
   state.ticks++;
@@ -179,13 +192,12 @@ function cycle() {
         capacity(),
         state[key] +
           state.book.pip +
-          Math.round(state.levels[i] *
-            multiplier(i) * blessingFactor(i) *
-            (state.focus === 0 ? 2 : state.focus === i + 1 ? 3 : 1)) -
+          productionYield(i) -
           loss,
       ),
     );
   }
+  masteryWeather();
   if (finalPhase() && !unlocked()) {
     const stable = balanced() && Math.min(state.water, state.sun) >= reserve();
     state.hold = stable ? state.hold + 1 : Math.max(0, state.hold - 1);

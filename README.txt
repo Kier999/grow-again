@@ -1,15 +1,15 @@
-GROW AGAIN   /   3D island restoration   /   Grove edition · version 8.0
+GROW AGAIN   /   3D island restoration   /   Grove edition · version 9.0
 
 PLAY ON A LAPTOP
 1. Extract the whole ZIP into a new folder. Keep the previous version.
 2. For a fresh island, open index.html in Chrome or Edge. WebGL and a
    keyboard and mouse are required. All game files work offline.
-3. To continue from v7.0, keep your old folder as a backup. Stop Live
+3. To continue from v8.0, keep your old folder as a backup. Stop Live
    Server, open this folder in VS Code and launch index.html with Live
    Server using the same browser profile, host and port as before.
    For example, keep http://127.0.0.1:5500/index.html if that was your URL.
-   An existing v7.0 island continues automatically when you select Continue.
-   It shares the same local save with v7.0. Avoid running both at once.
+   An existing v8.0 island continues automatically when you select Continue.
+   It shares the same local save with v8.0. Avoid running both at once.
 
 WORLD RULES
 G opens the large, tabbed guide. Gameplay pauses while reading.
@@ -140,3 +140,20 @@ Each island style has its own instrumental loop. Automatic follows
 the run. A manual island style changes visuals and music together.
 Release seeds plays a short orbit animation. Press Esc or click Skip
 to go straight to the ending or gift selection.
+
+VERSION 9
+M shows active multipliers, pickup limits, garden potential and weather.
+J > Mastery tracks three permanent rewards. Claim each once.
+- Bridge walker: walk within two metres of Tala, Lumi and Sol. Water
+  and sun yields multiply by 1.1.
+- Storm keeper: balance 15+ of each after weather losses for eight rain
+  or heat cycles in total. Balanced growth multiplies by 1.15.
+- Sky chaser: make a successful manual water pickup in magic rain, sun
+  pickup in a grove blessing and feed in a meteor shower. Events become
+  2.5x instead of 2x.
+Fern unlocks on Run 4 and boosts water and sunlight by 1.5x. Nova unlocks
+on Run 5 and boosts growth by 3x while any event is active.
+Some animals rest in place. Others roam to random destinations.
+Export save in Settings downloads a JSON file. Import save accepts a v9
+backup and replaces local progress after confirmation. Reload and choose
+Continue. Back up the destination first. Keep only one game tab open.

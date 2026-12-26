@@ -16,6 +16,8 @@ function migrate() {
     tutorial: saved ? 5 : 0,
     endless: state.round > 10,
   };
+  state.book.mastery ??= { visited: [false,false,false], storms: 0, events: [false,false,false], claimed: [false,false,false] };
+  state.book.campaignClear ??= state.round > 10 || (state.book.completed || 0) >= 10 || (state.round === 10 && state.ended);
   state.jobs ??= [0, 0];
   state.tracked ??= 0;
   // v7 only saved the current run's quest stages, not earlier claims.
@@ -68,6 +70,9 @@ function settings() {
  <button onclick="state.book.low=!state.book.low;preferences();save();settings()">Graphics · ${m.low ? "Low" : "High"}</button>
  <button onclick="full()">Fullscreen</button>
  <p><button onclick="if(save())this.textContent='Saved ✓';else this.textContent='Storage unavailable'">Save now</button>
+ <button onclick="exportSave()">Export save</button>
+ <button onclick="$('backupFile').click()">Import save</button>
+ <input hidden id="backupFile" type="file" accept=".json" onchange="importSave(this.files[0]);this.value=''">
  <button onclick="confirmReset()">Reset all</button></p>
  <button onclick="state.book.tutorial=0;play()">Replay tutorial</button>
  <button onclick="menu()">Back</button></section>`);
@@ -114,13 +119,19 @@ function stats() {
 }
 function credits() {
   popup(
-    '<small>GROW AGAIN · V8</small><h2>Kier Villacura</h2><p>ITE 18 · Individual project<br>Game direction and playtesting</p><p>Code, design and documentation assistance · ChatGPT<br>Music · OpenAI Sound<br>3D rendering · Three.js r160 (MIT)</p><button onclick="menu()">Back</button>',
+    '<small>GROW AGAIN · V9</small><h2>Kier Villacura</h2><p>ITE 18 · Individual project<br>Game direction and playtesting</p><p>Code, design and documentation assistance · ChatGPT<br>Music · OpenAI Sound<br>3D rendering · Three.js r160 (MIT)</p><button onclick="menu()">Back</button>',
   );
 }
-function finale() {
-  popup(
-    '<small>10 REBIRTHS · CAMPAIGN COMPLETE</small><h2>The sky takes root</h2><p>Ten seeds have become ten forests. Tala lights the last lantern, and Pip guides the first flock home across the bridges.</p><p>Your journey is saved. You can revisit the ending or keep growing.</p><button onclick="menu()">Return to menu</button><button class="gold" onclick="state.book.endless=true;finish()">Enter endless mode</button>',
-  );
+function finale(replay = false) {
+  const b = state.book;
+  const pending = state.round === 10 && state.ended && unlocked();
+  popup(`<div class="ending-art"><div class="ending-crown">✧</div><small>GROW AGAIN · CAMPAIGN COMPLETE</small><h2>The sky takes root</h2><p>From one seed, ten forests now shine above the clouds.</p></div>
+    <p>Tala lights the final lantern. Lumi and Sol tend the gardens, and Pip watches the first flock fly home. Your guardian has become a keeper of the skies.</p>
+    <div class="ending-stats"><div><strong>10/10</strong>Rebirths</div><div><strong>${b.blessings.filter(Boolean).length + b.mastery.claimed.filter(Boolean).length}/7</strong>Blessings</div><div><strong>${b.badges.length}/7</strong>Achievements</div></div>
+    <p>Journey time: ${Math.floor(b.time / 60)} min ${Math.floor(b.time % 60)} sec recorded. Your progress is saved.</p>
+    <button onclick="menu()">Return to menu</button>
+    ${pending ? '<button class="gold" onclick="state.book.endless=true;finish()">Enter endless mode</button>' : '<button class="gold" onclick="play()">Continue journey</button>'}`);
+  modal.className = "epilogue";
 }
 function train() {
   const m = state.book,
@@ -143,7 +154,7 @@ function journal() {
     "Sol · Bring 24 sunlight",
   ];
   const done = m.blessings;
-  popup(`<small>JOURNAL · ${done.filter(Boolean).length}/4 COMPLETE</small><h2>Permanent blessings</h2><p>Complete each quest once. Rewards stack with pets, events and Rebirth gifts and stay with you on every island.</p>
+  popup(`<small>JOURNAL · ${done.filter(Boolean).length + m.mastery.claimed.filter(Boolean).length}/7 BLESSINGS</small><h2>Permanent blessings</h2><nav class="quest-tabs"><button class="gold" onclick="journal()">Spirit quests</button><button onclick="masteryJournal()">Mastery · ${m.mastery.claimed.filter(Boolean).length}/3</button><button onclick="bonusPanel()">Multipliers</button></nav><p>Complete each quest once. Rewards stack with pets, events and Rebirth gifts and stay with you on every island.</p>
  ${rows.map((name, i) => `<p>${name}<br><span style="color:#a6ffe1">${blessings[i]}</span><br><b>${done[i] ? "✓ Claimed forever" : i === 0 && state.quest === 1 ? state.sparks + "/3 lit" : i === 1 && state.quest < 2 ? "Help Tala first" : i > 1 && state.round < i ? "Run " + i : i > 1 && state.jobs[i - 2] === 1 ? (i === 2 ? Math.min(2, state.levels[0]) + "/2 levels" : Math.min(24, state.sun) + "/24 sun") : "Speak with spirit"}</b> ${!done[i] && state.round >= i ? '<button onclick="state.tracked=' + Math.max(0, i - 1) + ';modal.close();save()">Track</button>' : ""}</p>`).join("")}
  <b>Pip · Level ${m.pip}/3</b><p>+1 of each supply every 3 seconds per level. Permanent.</p>
  ${m.pip < 3 ? "<button " + (Math.min(state.water, state.sun) < n ? "disabled" : "") + ' onclick="train()">Train · ' + n + " of each</button>" : ""}
