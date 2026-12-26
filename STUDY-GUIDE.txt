@@ -1,0 +1,109 @@
+GROW AGAIN   /   Understanding the project
+
+This is an AI-assisted starter project. The game code and instructions
+were generated with ChatGPT. Three.js r160 is a third-party rendering
+library under the included MIT license. The models are built from geometry
+in island.js. The interaction sounds are synthesized in controls.js.
+
+For an individual project, follow your instructor's AI rules. Do not
+submit this unchanged as solely your own work. Keep a record of your own
+design decisions, tests and revisions. If generated source is prohibited,
+use this only as a learning example and write your own implementation.
+
+OPEN THE EXTRACTED FOLDER IN VS CODE
+Start with these files. You do not need to edit three.min.js.
+
+1. index.html contains the canvas, menu and control buttons. CSS determines
+   their position. The scripts load in order so rules exist before the scene
+   and controls use them.
+
+2. rules.js stores the game state. fresh() creates the starting numbers.
+   grow() checks supplies, chooses a growth reward and subtracts the cost.
+   cycle() updates the producers. reason() explains why construction may be
+   blocked. build() checks again before spending. ending() picks the result.
+   save() stores a JSON text copy of the numbers in the browser.
+
+3. island.js draws the scene. A mesh combines a shape with a material.
+   X and Z describe ground position. Y is height. Scale changes size.
+   branch() turns a cylinder to join two points on the tree. A hemisphere
+   light brightens the scene and a directional light casts shadows.
+   rebuild() changes foliage and structures when you reach a milestone.
+
+4. controls.js handles clicks and keys. frame() redraws the scene. It uses
+   elapsed seconds so movement does not depend on the number of frames.
+   In overhead mode move() orbits one camera around the tree. In first
+   person it places the same camera at eye height and turns the walking
+   direction with the player's view. project() converts plot coordinates
+   into screen positions so buttons follow each plot as the camera moves.
+   Math.hypot measures the distance to a crystal or obstacle.
+
+PRACTICE FOR A DEMO
+• Show 8 water and 8 sunlight. Feed once. Explain why you now have 5 of
+  each and 4 growth. Collect water twice and explain the new imbalance.
+• In first person press B, select the Dew well and build or upgrade it.
+  Both the Buildings menu and plot labels call inspect(). The same
+  reason() and build() checks enforce costs and level limits in both views.
+• At the first trial, try 12 water and 12 sun. Rain refuses the offering.
+  Reduce sun to 6 and press E at the golden crystal. Explain ready() in
+  rules.js and how offer() checks the distance in controls.js.
+• Show the difference between Keep exploring and selecting a reward.
+  rebirth() copies the three gift counts, adds one and starts a fresh
+  island with the next run number. The new island is saved immediately.
+  Reopening the page does not award an extra gift.
+
+PERSONAL DESIGN EXERCISE
+Sketch a fourth kind of trial or design a replacement for Mirror. Write
+down what it should cost and test three inventory combinations before
+editing task(), ready() and offer(). Change the corresponding 3D object,
+instructions and effects. Record your decisions, your own changes and
+your results in your project history. Be ready to explain your work.
+
+VERSION 3 DEMO
+• In sky.js, sky() uses elapsed time to blend sunlight, fog and leaf
+  colors. decorate() updates island objects when the run changes.
+• Press 3 and observe the difference at the next production cycle.
+  In rules.js, cycle() applies production and weather before checking
+  whether reserves can charge the Seed arch.
+• Explain why the guide pauses play. In controls.js the frame loop
+  checks whether a dialog is open before advancing production.
+• Design your own island effect, change lossRate() and test both a
+  normal and a boosted weather phase. Document your personal changes.
+
+VERSION 4
+In friends.js, walkCamera() aims the camera over the guardian's shoulder.
+A ray checks for the tree or buildings behind the player and shortens
+the camera distance. The guardian's limbs swing while walking. Pip follows
+by moving part of the remaining distance each frame. questTarget() looks
+at the current quest stage and number of lit lanterns to choose a marker.
+interact() checks distance before changing quest progress. Both counters
+are part of the browser save. In v8, completed quests grant a persistent
+flag in state.book.blessings. migrate() restores claimed quest stages.
+blessingFactor() applies those flags to resource and growth calculations.
+balanceFactor() picks 4, 2 or 1 based on the gap; growthYield() combines
+that base with Roots, garden, pet/event and quest bonuses. equalize()
+trades 2 of excess for 1 of the lower resource. Try explaining why the
+total supplies decrease. Try designing a different quest yourself.
+
+VERSION 5
+In controls.js, move() rotates WASD movement by the overhead camera angle.
+Only the guardian position changes during overhead walking. Compare this
+with the follow camera. In wild.js, walkable() adds a rectangular crossing
+and circular garden for each unlocked bridge. Animal paths use sine and
+cosine. The event particles share a single instanced mesh. In journey.js
+the book object stores settings, achievements, playtime and Pip's level.
+The ending uses the round number and explicit endless choice.
+
+VERSION 6
+In controls.js the hero turns only after a successful movement step.
+In pets.js, multiplier() combines the equipped cat and the current event.
+Try one water pickup with no bonuses, with Mochi, then with Mochi during
+rain. Leave enough room in storage to see the difference. The gold and
+mint rings use ray intersections and distance checks respectively.
+
+VERSION 7
+The main menu camera moves along a slow arc. In polish.js, preview()
+clones a character into a separate scene with its own lights and camera.
+Dragging changes rotation without changing the character on the island.
+The Rebirth camera uses elapsed time to calculate position. The 110
+seeds share one geometry and material using an InstancedMesh.
+Music credits: OpenAI Sound generated five original instrumental clips.

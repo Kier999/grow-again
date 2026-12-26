@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Grow Again</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        height: 100vh;
+        margin: 0;
+        background: linear-gradient(#7597ca, #f3c6bc 60%, #fff2ce);
+        font: 15px/1.45 system-ui;
+        color: #fff8df;
+        overflow: hidden;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        background: #15383eeb;
+        color: inherit;
+        border: 1px solid #ffffff38;
+        box-shadow: 0 4px 14px #18223d20;
+        border-radius: 16px;
+        padding: 11px 17px;
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(1.18);
+        transform: translateY(-2px);
+      }
+      .gold {
+        background: #ffda8b;
+        color: #263936;
+      }
+      #hud {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      button {
+        pointer-events: auto;
+      }
+      header,
+      footer {
+        position: absolute;
+        left: 2%;
+        right: 2%;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header {
+        top: 3%;
+      }
+      footer {
+        bottom: 3%;
+        justify-content: center;
+      }
+      .panel,
+      dialog {
+        background: #102f36f2;
+        border: 1px solid #ffe8b441;
+        border-radius: 20px;
+        padding: 16px 20px;
+        box-shadow: 0 10px 35px #16244833;
+        color: inherit;
+      }
+      #progress {
+        width: 245px;
+        margin-right: auto;
+      }
+      b {
+        color: #ffda8b;
+      }
+      small {
+        letter-spacing: 3px;
+        font-size: 11px;
+        color: #ffe6a0;
+        font-weight: bold;
+      }
+      meter {
+        display: block;
+        width: 100%;
+        height: 14px;
+      }
+      #status {
+        position: absolute;
+        left: 2%;
+        top: 135px;
+        width: 212px;
+        font-size: 14px;
+      }
+      #notice {
+        position: absolute;
+        bottom: 103px;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        background: #142a38da;
+        padding: 7px 15px;
+        border-radius: 18px;
+      }
+      #notice:empty {
+        display: none;
+      }
+      .pin {
+        position: absolute;
+        transform: translate(-50%, -100%);
+        font-size: 13px;
+        border-radius: 18px;
+        padding: 7px 13px;
+        white-space: nowrap;
+      }
+      .pin:hover {
+        transform: translate(-50%, -105%);
+      }
+      dialog {
+        max-width: min(430px, 92vw);
+        padding: 30px;
+      }
+      dialog::backdrop {
+        background: #15243561;
+      }
+      h1,
+      h2 {
+        font: normal 38px/1.04 Georgia;
+        margin: 12px 0;
+      }
+      h1 {
+        font-size: clamp(45px, 5vw, 80px);
+      }
+      p {
+        color: #d6e6df;
+      }
+      dialog button {
+        margin: 4px;
+      }
+      #menu.intro {
+        margin: auto auto auto 5%;
+        max-width: min(390px, 90vw);
+      }
+      #menu.intro::backdrop {
+        background: linear-gradient(90deg, #0d283d66, transparent 70%);
+      }
+      #stats {
+        display: flex;
+        gap: 22px;
+      }
+      #stats span {
+        white-space: nowrap;
+      }
+      #stats strong {
+        font-size: 20px;
+      }
+      #stats span:first-child {
+        color: #98e5ff;
+      }
+      #stats span:nth-child(2) {
+        color: #ffdf8f;
+      }
+      #stats span:last-child {
+        color: #e8bdff;
+      }
+      @media (max-width: 900px), (max-height: 620px) {
+        body {
+          font-size: 12px;
+        }
+        button,
+        .panel {
+          padding: 7px 10px;
+          border-radius: 12px;
+        }
+        #progress {
+          width: 170px;
+        }
+        #stats {
+          gap: 8px;
+        }
+        #stats strong {
+          font-size: 14px;
+        }
+        #status {
+          top: 92px;
+          width: 145px;
+          font-size: 11px;
+        }
+        .pin {
+          font-size: 11px;
+          padding: 5px 8px;
+        }
+        #notice {
+          bottom: 77px;
+        }
+        small {
+          font-size: 9px;
+          letter-spacing: 1px;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #progress small {
+        letter-spacing: 1px;
+      }
+      #status {
+        top: 115px;
+      }
+      #status p {
+        margin: 8px 0;
+      }
+      #status button {
+        padding: 5px 9px;
+        font-size: 12px;
+      }
+      #compass {
+        position: absolute;
+        top: 20%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 8px 15px;
+        background: #15383edb;
+        border-radius: 30px;
+      }
+      @media (max-height: 650px) {
+        #status {
+          top: 86px;
+        }
+        #notice {
+          bottom: 70px;
+        }
+      }
+      dialog.guide {
+        width: min(850px, 94vw);
+        max-width: 94vw;
+        max-height: 94vh;
+        padding: 24px 32px;
+        font-size: 19px;
+        line-height: 1.55;
+        background: #15152f;
+        color: #fff;
+      }
+      dialog.guide::backdrop {
+        background: #080923ec;
+        backdrop-filter: blur(6px);
+      }
+      .guidebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .guide small {
+        font-size: 15px;
+      }
+      .guide nav {
+        border-bottom: 1px solid #ffffff44;
+        padding: 10px 0;
+      }
+      .guide button {
+        font-size: 16px;
+        padding: 9px 13px;
+      }
+      .guide article p {
+        color: #eeeaff;
+      }
+      .guide h2 {
+        font-size: 32px;
+        margin: 18px 0;
+      }
+      .guide article {
+        min-height: 280px;
+      }
+      .panel,
+      dialog,
+      button:not(.gold) {
+        background: #171834ee;
+        border-color: #b8a6ff55;
+      }
+      #status {
+        top: 132px;
+        width: 222px;
+        max-height: calc(100vh - 213px);
+        overflow: auto;
+        pointer-events: auto;
+      }
+      #status button {
+        font-size: 14px;
+      }
+      #status p {
+        margin: 6px 0;
+      }
+      #progress {
+        font-size: 14px;
+      }
+      @media (max-height: 650px) {
+        #status {
+          top: 106px;
+          max-height: calc(100vh - 170px);
+          width: 185px;
+          font-size: 13px;
+        }
+        .guide article {
+          min-height: auto;
+        }
+      }
+      #errand {
+        position: absolute;
+        right: 2%;
+        top: 21%;
+        background: #201939ed;
+        color: #ffdc94;
+        border: 1px solid #ffe19766;
+        padding: 9px 14px;
+        border-radius: 18px;
+        font-weight: 600;
+      }
+      dialog button:focus-visible {
+        outline: 3px solid #67fdec;
+      }
+      #event,
+      #lesson {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #251942ee;
+        color: #ffe792;
+        padding: 9px 14px;
+        border-radius: 14px;
+      }
+      #event {
+        top: 31%;
+      }
+      #lesson {
+        bottom: 25%;
+      }
+      #lesson button {
+        padding: 4px 10px;
+      }
+      header button {
+        padding: 9px;
+      }
+      #progress {
+        order: -1;
+      }
+      dialog {
+        max-height: 90vh;
+        overflow: auto;
+      }
+      @media (max-width: 1100px) {
+        header button {
+          padding: 6px;
+          font-size: 12px;
+        }
+        #stats {
+          gap: 6px;
+        }
+        #progress {
+          width: 175px;
+        }
+      }
+
+      #progress button {
+        font-size: 12px;
+        padding: 4px 8px;
+        margin-top: 4px;
+      }
+      #progress {
+        padding: 10px 14px;
+      }
+      #status {
+        top: 142px;
+        max-height: calc(100vh - 219px);
+      }
+      #fold {
+        display: block;
+        margin-bottom: 6px;
+      }
+      .fold #details,
+      .fold #errand {
+        display: none !important;
+      }
+      .fold #status {
+        width: auto;
+        padding: 8px;
+      }
+      .fold #fold {
+        margin: 0;
+      }
+      .middle #progress {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: clamp(280px, 25vw, 390px);
+        font-size: 18px;
+        text-align: center;
+      }
+      .middle meter {
+        height: 23px;
+      }
+      .middle #stats {
+        order: -2;
+        margin-right: auto;
+      }
+      .middle #compass {
+        top: 27%;
+      }
+      .middle #event {
+        top: 37%;
+      }
+      .pin.shine {
+        border-color: #87ffee;
+        box-shadow: 0 0 16px #5affef;
+      }
+      @media (max-width: 1150px) {
+        .middle header {
+          justify-content: end;
+        }
+        .middle #stats {
+          position: absolute;
+          top: 0;
+          left: 0;
+        }
+        .middle #progress {
+          width: 260px;
+        }
+        .middle header > button {
+          margin-top: 65px;
+        }
+        .middle #compass {
+          top: 30%;
+        }
+        #status {
+          top: 125px;
+          max-height: calc(100vh - 194px);
+        }
+      }
+      #hud #event {
+        top: calc(21% + 60px);
+        left: auto;
+        right: 2%;
+        transform: none;
+        font-size: 14px;
+        pointer-events: none;
+      }
+      #hud.middle #status {
+        top: 112px;
+      }
+      #pets {
+        background: #6af2d3;
+        color: #162441;
+        border: 2px solid white;
+        font-weight: 800;
+        box-shadow: 0 0 18px #70ffd957;
+      }
+      .middle #pets {
+        order: -1;
+        margin-right: auto;
+      }
+      .middle #stats {
+        margin-right: 8px;
+      }
+      #menu.studio {
+        width: min(840px, 94vw);
+        max-width: 94vw;
+        background: #171832;
+      }
+      #menu.studio[open] {
+        display: grid;
+        grid-template-columns: 43% 55%;
+        gap: 2%;
+      }
+      .studio section:first-child {
+        text-align: center;
+      }
+      .studio button {
+        padding: 9px 12px;
+      }
+      #display {
+        background: radial-gradient(ellipse, #594888, transparent 72%);
+      }
+      #display canvas {
+        position: static;
+        width: 100%;
+        cursor: grab;
+      }
+      #menu.intro {
+        background: #101030cc;
+        border-color: #caafff55;
+        text-align: center;
+        width: 370px;
+      }
+      #menu.intro h1 {
+        font: bold 86px/0.86 Georgia;
+        letter-spacing: -5px;
+        color: #fff3c8;
+        text-shadow:
+          0 4px #8d4c76,
+          0 8px 20px #06051d;
+        margin: 32px 0;
+        animation: float 4s ease-in-out infinite;
+      }
+      h1 em {
+        display: block;
+        color: #82f1ce;
+      }
+      .bud {
+        position: relative;
+      }
+      .bud:before,
+      .bud:after {
+        content: "";
+        position: absolute;
+        width: 25px;
+        height: 14px;
+        background: #7cf4bb;
+        top: 10px;
+        right: 49%;
+        border-radius: 100% 0;
+        transform: rotate(55deg);
+      }
+      .bud:after {
+        left: 51%;
+        transform: rotate(-15deg);
+      }
+      @keyframes float {
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .start {
+        width: 96%;
+        font-size: 18px;
+      }
+      body:has(dialog.intro[open]) #hud {
+        visibility: hidden;
+      }
+      #film {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        border-block: 7vh solid #08071b;
+        text-align: center;
+        padding-top: 5vh;
+        font: italic 44px Georgia;
+        letter-spacing: 4px;
+      }
+      #film button {
+        position: absolute;
+        bottom: 10px;
+        right: 20px;
+        font: 16px system-ui;
+      }
+      @media (max-width: 1150px) {
+        .middle #pets {
+          margin-right: 0;
+          order: 0;
+        }
+      }
+      .balance-card { margin: 8px 0; line-height: 1.4; }
+      .balance-card .balance-4 { color: #a6ffe1; }
+      .balance-card .balance-2 { color: #ffe6a3; }
+      .balance-card .balance-1 { color: #ffbfac; }
+      .balance-card strong { color: #fff; }
+      .balance-card small { font-size: 11px; letter-spacing: 0; text-transform: none; color: #dce6ee; }
+      .balance-tip { display: block; opacity: .75; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="film" hidden>
+      <strong>Rebirth</strong><button onclick="endFilm()">Skip · Esc</button>
+    </div>
+    <div id="hud" hidden>
+      <div id="markers"></div>
+      <div id="compass" hidden></div>
+      <header>
+        <button id="pets" onclick="collection()">🐾 Pets · P</button>
+        <button
+          onclick="
+            journal();
+            lesson('journal');
+          "
+        >
+          J · Quests
+        </button>
+        <div class="panel" id="progress"></div>
+        <div class="panel" id="stats"></div>
+        <button id="swap"></button><button onclick="help()">Guide</button
+        ><button onclick="menu()">Menu</button>
+      </header>
+      <div class="panel" id="status"></div>
+      <div id="errand"></div>
+      <div id="event" hidden></div>
+      <div id="lesson" hidden>
+        <span id="tip"></span>
+        <button
+          onclick="
+            state.book.tutorial = 5;
+            lesson();
+            save();
+          "
+        >
+          Skip
+        </button>
+      </div>
+      <div id="notice"></div>
+      <footer>
+        <button onclick="gather('water')">1　Draw water</button
+        ><button class="gold" onclick="grow()">Space　Feed roots</button
+        ><button onclick="gather('sun')">2　Catch sun</button
+        ><button id="sound" onclick="toggleSound()">Sound on</button>
+      </footer>
+    </div>
+    <dialog id="menu"></dialog>
+    <script src="three.min.js"></script>
+    <script src="rules.js"></script>
+    <script src="island.js"></script>
+    <script src="sky.js"></script>
+    <script src="friends.js"></script>
+    <script src="journey.js"></script>
+    <script src="wild.js"></script>
+    <script src="pets.js"></script>
+    <script src="polish.js"></script>
+    <script src="controls.js"></script>
+  </body>
+</html>
